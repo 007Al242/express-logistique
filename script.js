@@ -37,6 +37,21 @@ function escapeHTML(s) {
 }
 
 // Suivi de colis via la fonction RPC suivre_colis
+const STATUT_LABELS = {
+  commande_recue: 'Commande reçue',
+  en_preparation: 'Préparation du colis',
+  en_transit: "En cours d'acheminement",
+  pret_livraison: 'Prêt à être livré',
+  livre: 'Livré',
+  en_attente: 'En attente'
+};
+
+function formatStatut(statut) {
+  if (!statut) return 'En traitement';
+  const key = String(statut).trim().toLowerCase();
+  return STATUT_LABELS[key] || statut.replaceAll('_', ' ');
+}
+
 document.getElementById('trackForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   const code = document.getElementById('trackingCode').value.trim();
