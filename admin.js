@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://007al242.supabase.co';
+const SUPABASE_URL = 'https://dylialdkomizfjwzhdwi.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_qrDPGDhvKZgq8_U50CUmIw_gRRyhV7H';
 
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
