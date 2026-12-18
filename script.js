@@ -82,8 +82,8 @@ document.getElementById('trackForm').addEventListener('submit', async function (
       return;
     }
 
-    const latest = events[0];
-    const statut = latest.statut || 'En traitement';
+        const latest = events[0];
+    const statut = formatStatut(latest.statut);
     const lieu = latest.lieu || '';
     const commentaire = latest.commentaire || '';
     const dateMaj = latest.date_evenement
@@ -97,7 +97,7 @@ document.getElementById('trackForm').addEventListener('submit', async function (
           : '';
         return (
           '<li>' +
-          '<strong>' + escapeHTML(ev.statut || 'Mise à jour') + '</strong>' +
+          '<strong>' + escapeHTML(formatStatut(ev.statut)) + '</strong>' +
           (ev.lieu ? ' — ' + escapeHTML(ev.lieu) : '') +
           (ev.commentaire ? '<br><span>' + escapeHTML(ev.commentaire) + '</span>' : '') +
           (evDate ? '<br><small>' + escapeHTML(evDate) + '</small>' : '') +
@@ -105,6 +105,7 @@ document.getElementById('trackForm').addEventListener('submit', async function (
         );
       })
       .join('');
+    
 
     box.innerHTML =
       '<strong>Colis : ' + escapeHTML(code) + '</strong><br>' +
