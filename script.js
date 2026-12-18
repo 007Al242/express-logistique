@@ -102,48 +102,4 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// Insertion des demandes de devis dans la table demandes_devis
-document.getElementById('quoteForm').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const btn = this.querySelector('button[type="submit"]');
-
-  const payload = {
-    type_demande: document.getElementById('requestType').value,
-    nom_complet: document.getElementById('name').value.trim(),
-    telephone: document.getElementById('phone').value.trim(),
-    email: document.getElementById('email').value.trim() || null,
-    origine: document.getElementById('origin').value.trim() || null,
-    destination: document.getElementById('destination').value.trim(),
-    mode_expedition: document.getElementById('service').value,
-    poids_estime: document.getElementById('weight').value,
-    details: document.getElementById('details').value.trim(),
-    statut: 'en_attente',
-    client_id: null
-  };
-
-  if (btn) btn.disabled = true;
-
-  try {
-    if (!sbClient) throw new Error('Client Supabase non initialisé.');
-
-    const { error } = await sbClient
-      .from('demandes_devis')
-      .insert([payload]);
-
-    if (error) throw error;
-
-    this.reset();
-    document.querySelectorAll('.tab').forEach((t, idx) => {
-      t.classList.toggle('active', idx === 0);
-    });
-    document.getElementById('requestType').value = 'Achat';
-
-    showToast('Votre demande de devis a bien été enregistrée.');
-  } catch (err) {
-    console.error('Erreur insertion demandes_devis :', err);
-    showToast('Impossible d’envoyer la demande. Vérifiez vos champs ou réessayez.');
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-});
-    
+//
