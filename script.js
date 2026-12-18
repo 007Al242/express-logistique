@@ -58,24 +58,46 @@ document.getElementById('trackForm').addEventListener('submit', async function (
 
     if (error) throw error;
 
-    const colis = Array.isArray(data) ? data[0] : data;
+    const events = Array.isArray(data) ? data : (data ? [data] : []);
 
-    if (!colis) {
+    if (events.length === 0) {
       box.innerHTML =
         '<strong>Colis introuvable : ' + escapeHTML(code) + '</strong><br>' +
         'Vérifiez votre numéro de suivi ou contactez notre équipe.';
       return;
     }
 
-    const statut = colis.statut || colis.etat || 'En traitement';
-    const etape = colis.etape_actuelle || colis.localisation || colis.position || '';
-    const maj = colis.updated_at || colis.date_maj || colis.created_at || '';
+    const latest = events[0];
+    const statut = latest.statut || 'En traitement';
+    const lieu = latest.lieu || '';
+    const commentaire = latest.commentaire || '';
+    const dateMaj = latest.date_evenement
+      ? new Date(latest.date_evenement).toLocaleString('fr-FR')
+      : '';
+
+    const historyHtml = events
+      .map((ev) => {
+        const evDate = ev.date_evenement
+          ? new Date(ev.date_evenement).toLocaleString('fr-FR')
+          : '';
+        return (
+          '<li>' +
+          '<strong>' + escapeHTML(ev.statut || 'Mise à jour') + '</strong>' +
+          (ev.lieu ? ' — ' + escapeHTML(ev.lieu) : '') +
+          (ev.commentaire ? '<br><span>' + escapeHTML(ev.commentaire) + '</span>' : '') +
+          (evDate ? '<br><small>' + escapeHTML(evDate) + '</small>' : '') +
+          '</li>'
+        );
+      })
+      .join('');
 
     box.innerHTML =
-      '<strong>Colis : ' + escapeHTML(colis.numero_suivi || colis.code || code) + '</strong><br>' +
-      'Statut : <strong>' + escapeHTML(statut) + '</strong>' +
-      (etape ? '<br>Étape / Position : ' + escapeHTML(etape) : '') +
-      (maj ? '<br><small>Dernière mise à jour : ' + escapeHTML(maj) + '</small>' : '');
+      '<strong>Colis : ' + escapeHTML(code) + '</strong><br>' +
+      'Statut actuel : <strong>' + escapeHTML(statut) + '</strong>' +
+      (lieu ? '<br>Lieu : ' + escapeHTML(lieu) : '') +
+      (commentaire ? '<br>Note : ' + escapeHTML(commentaire) : '') +
+      (dateMaj ? '<br><small>Dernière mise à jour : ' + escapeHTML(dateMaj) + '</small>' : '') +
+      (events.length > 1 ? '<ul class="track-history">' + historyHtml + '</ul>' : '');
   } catch (err) {
     console.error('Erreur suivi_colis :', err);
     box.innerHTML =
@@ -86,6 +108,7 @@ document.getElementById('trackForm').addEventListener('submit', async function (
     if (btn) btn.disabled = false;
   }
 });
+
 
 // Onglets du formulaire de devis
 document.querySelectorAll('.tab').forEach(tab => {
