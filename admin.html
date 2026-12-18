@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration — K-EXPRESS LOGISTIQUE</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>K-EXPRESS LOGISTIQUE</span>
+      <span class="badge">Admin</span>
+    </div>
+    <div class="header-actions">
+      <span id="adminUserLabel"></span>
+      <a href="index.html" class="btn-link">Site public</a>
+      <button id="logoutBtn" class="btn-ghost btn-sm" type="button" style="display:none;">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginCard" class="card login-card">
+      <h1>Connexion équipe</h1>
+      <p class="muted">Authentification Supabase requise.</p>
+      <form id="loginForm" class="mt-12">
+        <div class="field">
+          <label for="adminEmail">Email</label>
+          <input id="adminEmail" type="email" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Mot de passe</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary full-width">Se connecter</button>
+      </form>
+    </section>
+
+    <section id="dashCard" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Nouvelle expédition</h2>
+          <form id="createExpForm" class="form-grid">
+            <div><label for="expNumero">Numéro</label><input id="expNumero" type="text" required placeholder="EXL-2026-002" /></div>
+            <div><label for="expService">Service</label><input id="expService" type="text" required value="Express" /></div>
+            <div><label for="expOrigine">Origine</label><input id="expOrigine" type="text" required placeholder="Pointe-Noire" /></div>
+            <div><label for="expDestination">Destination</label><input id="expDestination" type="text" required placeholder="Brazzaville" /></div>
+            <div><label for="expPoids">Poids (kg)</label><input id="expPoids" type="number" step="0.01" min="0" /></div>
+            <div>
+              <label for="expStatut">Statut initial</label>
+              <select id="expStatut">
+                <option value="commande_recue">Commande reçue</option>
+                <option value="en_preparation">Préparation du colis</option>
+                <option value="en_transit">En cours d'acheminement</option>
+                <option value="pret_livraison">Prêt à être livré</option>
+                <option value="livre">Livré</option>
+              </select>
+            </div>
+            <div class="span-all"><button type="submit" class="btn-primary">Créer l'expédition</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Ajouter une étape de suivi</h2>
+          <form id="addEventForm" class="form-grid">
+            <div><label for="evExpId">ID expédition</label><input id="evExpId" type="number" required min="1" /></div>
+            <div>
+              <label for="evStatut">Nouveau statut</label>
+              <select id="evStatut">
+                <option value="commande_recue">Commande reçue</option>
+                <option value="en_preparation">Préparation du colis</option>
+                <option value="en_transit">En cours d'acheminement</option>
+                <option value="pret_livraison">Prêt à être livré</option>
+                <option value="livre">Livré</option>
+              </select>
+            </div>
+            <div><label for="evLieu">Lieu</label><input id="evLieu" type="text" required /></div>
+            <div><label for="evCommentaire">Commentaire</label><input id="evCommentaire" type="text" required /></div>
+            <div class="span-all"><button type="submit" class="btn-primary">Enregistrer l'étape</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Expéditions récentes</h2>
+          <button id="refreshExpBtn" class="btn-ghost btn-sm" type="button">Actualiser</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Numéro</th><th>Trajet</th><th>Service</th><th>Statut</th><th>Action</th></tr>
+            </thead>
+            <tbody id="expeditionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Demandes de devis</h2>
+          <button id="refreshQuotesBtn" class="btn-ghost btn-sm" type="button">Actualiser</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Client</th><th>Trajet</th><th>Service</th><th>Détails</th></tr>
+            </thead>
+            <tbody id="quotesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+</body>
+</html>
+
