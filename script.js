@@ -103,3 +103,64 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 //
+function parseEstimatedWeight(rawWeight) {
+  if (rawWeight === null || rawWeight === undefined) return null;
+  const cleaned = String(rawWeight).replace(',', '.').trim();
+  if (!cleaned || cleaned.toLowerCase().includes('non précisé')) return null;
+  const match = cleaned.match(/\d+(\.\d+)?/);
+  return match ? Number(match[0]) : null;
+}
+
+const quoteForm = document.getElementById('quoteForm');
+if (quoteForm) {
+  quoteForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    if (!sbClient) {
+      showToast('Client Supabase non initialisé.');
+      return;
+    }
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    const typeDemande = document.getElementById('requestType')?.value || 'Achat';
+    const detailsTexte = document.getElementById('details')?.value.trim() || '';
+
+    const payload = {
+      nom: document.getElementById('name')?.value.trim() || '',
+      telephone: document.getElementById('phone')?.value.trim() || '',
+      email: document.getElementById('email')?.value.trim() || null,
+      origine: document.getElementById('origin')?.value.trim() || null,
+      destination: document.getElementById('destination')?.value.trim() || '',
+      service: document.getElementById('service')?.value || '',
+      poids: parseEstimatedWeight(document.getElementById('weight')?.value),
+      details: `[${typeDemande}] ${detailsTexte}`,
+      statut: 'en_attente',
+      client_id: null
+    };
+
+    try {
+      const { error } = await sbClient
+        .from('demandes_devis')
+        .insert([payload]);
+
+      if (error) {
+        console.error('Erreur insertion devis:', error);
+        showToast("Erreur lors de l'envoi de la demande.");
+        return;
+      }
+
+      this.reset();
+      const requestTypeInput = document.getElementById('requestType');
+      if (requestTypeInput) requestTypeInput.value = 'Achat';
+      showToast('Demande envoyée avec succès.');
+    } catch (err) {
+      console.error('Erreur inattendue devis:', err);
+      showToast("Impossible d'envoyer la demande pour le moment.");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
